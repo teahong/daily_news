@@ -10,11 +10,14 @@ export interface ChartDataPoint {
   value: number;
 }
 
+export type ChartType = 'bar' | 'pie' | 'radar';
+
 export interface InsightData {
   summary: string;
   keyPoints: string[];
   chartData: ChartDataPoint[];
   chartTitle: string;
+  chartType: ChartType;
 }
 
 export enum Category {

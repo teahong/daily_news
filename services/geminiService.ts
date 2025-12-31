@@ -89,7 +89,10 @@ export const generateInsights = async (keyword: string, articles: NewsArticle[])
     Provide an "AI Insight" summary in Korean.
     1. Summarize the overall trend or main topic in 2-3 sentences.
     2. List 3 key takeaways.
-    3. Generate data for a chart (e.g., Topic frequency, Sentiment distribution, or Keyword importance) related to these headlines.
+    3. Generate data for a chart. Choose the most appropriate visualization type among 'bar', 'pie', or 'radar'.
+       - Use 'bar' for comparing quantities (e.g., Frequency of topics, Number of articles per source).
+       - Use 'pie' for proportions/distribution (e.g., Sentiment share, Keyword share).
+       - Use 'radar' for multi-attribute scoring (e.g., Innovation vs Regulation vs Market vs Ethics, scored 0-100).
     
     Format the output as JSON.
   `;
@@ -110,19 +113,20 @@ export const generateInsights = async (keyword: string, articles: NewsArticle[])
               description: "3 key bullet points." 
             },
             chartTitle: { type: Type.STRING, description: "Title for the chart." },
+            chartType: { type: Type.STRING, enum: ["bar", "pie", "radar"], description: "Type of chart to render." },
             chartData: {
               type: Type.ARRAY,
               items: {
                 type: Type.OBJECT,
                 properties: {
-                  name: { type: Type.STRING, description: "Category name for the chart axis." },
-                  value: { type: Type.NUMBER, description: "Numerical value." },
+                  name: { type: Type.STRING, description: "Label." },
+                  value: { type: Type.NUMBER, description: "Value." },
                 },
                 required: ["name", "value"]
               }
             }
           },
-          required: ["summary", "keyPoints", "chartData", "chartTitle"],
+          required: ["summary", "keyPoints", "chartData", "chartTitle", "chartType"],
         },
       },
     });

@@ -1,6 +1,10 @@
 import React from 'react';
 import { InsightData } from '../types';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { 
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
+  PieChart, Pie, Legend,
+  Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis
+} from 'recharts';
 
 interface InsightModalProps {
   isOpen: boolean;
@@ -9,10 +13,88 @@ interface InsightModalProps {
   isLoading: boolean;
 }
 
-const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'];
+const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#6366F1'];
 
 export const InsightModal: React.FC<InsightModalProps> = ({ isOpen, onClose, data, isLoading }) => {
   if (!isOpen) return null;
+
+  const renderChart = () => {
+    if (!data || !data.chartData || data.chartData.length === 0) return null;
+
+    switch (data.chartType) {
+      case 'pie':
+        return (
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={data.chartData}
+                cx="50%"
+                cy="50%"
+                labelLine={false}
+                label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                outerRadius={80}
+                fill="#8884d8"
+                dataKey="value"
+              >
+                {data.chartData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend />
+            </PieChart>
+          </ResponsiveContainer>
+        );
+      case 'radar':
+        return (
+          <ResponsiveContainer width="100%" height="100%">
+            <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data.chartData}>
+              <PolarGrid />
+              <PolarAngleAxis dataKey="name" tick={{ fontSize: 11 }} />
+              <PolarRadiusAxis angle={30} domain={[0, 'auto']} />
+              <Radar
+                name={data.chartTitle}
+                dataKey="value"
+                stroke="#3B82F6"
+                fill="#3B82F6"
+                fillOpacity={0.6}
+              />
+              <Tooltip />
+            </RadarChart>
+          </ResponsiveContainer>
+        );
+      case 'bar':
+      default:
+        return (
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data.chartData} margin={{ top: 5, right: 30, left: 0, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
+              <XAxis 
+                dataKey="name" 
+                tick={{ fontSize: 12, fill: '#6B7280' }} 
+                axisLine={false}
+                tickLine={false}
+                interval={0}
+              />
+              <YAxis 
+                tick={{ fontSize: 12, fill: '#6B7280' }} 
+                axisLine={false}
+                tickLine={false}
+              />
+              <Tooltip 
+                cursor={{ fill: '#F3F4F6' }}
+                contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
+              />
+              <Bar dataKey="value" radius={[4, 4, 0, 0]} animationDuration={1500}>
+                {data.chartData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        );
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity">
@@ -74,31 +156,7 @@ export const InsightModal: React.FC<InsightModalProps> = ({ isOpen, onClose, dat
                 <div className="mt-6">
                   <h3 className="font-bold text-gray-800 mb-4">{data.chartTitle}</h3>
                   <div className="h-64 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={data.chartData} margin={{ top: 5, right: 30, left: 0, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
-                        <XAxis 
-                          dataKey="name" 
-                          tick={{ fontSize: 12, fill: '#6B7280' }} 
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <YAxis 
-                          tick={{ fontSize: 12, fill: '#6B7280' }} 
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <Tooltip 
-                          cursor={{ fill: '#F3F4F6' }}
-                          contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
-                        />
-                        <Bar dataKey="value" radius={[4, 4, 0, 0]} animationDuration={1500}>
-                          {data.chartData.map((entry, index) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
+                    {renderChart()}
                   </div>
                 </div>
               )}

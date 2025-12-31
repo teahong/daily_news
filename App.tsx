@@ -260,11 +260,30 @@ const App: React.FC = () => {
           </form>
         )}
 
-        {/* Loading State */}
+        {/* Loading State - Full Screen with Image */}
         {isLoadingNews && (
-          <div className="flex flex-col items-center justify-center py-20">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-gray-900 mb-4"></div>
-            <p className="text-gray-500 animate-pulse">최신 기사를 수집하고 있습니다...</p>
+          <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden">
+            {/* Background Image Layer */}
+            <div className="absolute inset-0 bg-gray-900">
+              <img 
+                // Using a generic 'man reading newspaper with coffee' image from Unsplash
+                // w=300 for downsizing (low bandwidth)
+                // q=60 for quality reduction
+                src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=60&w=300&auto=format&fit=crop" 
+                alt="News Searching Background" 
+                className="w-full h-full object-cover opacity-80 blur-md scale-105"
+              />
+              <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
+            </div>
+
+            {/* Content Layer */}
+            <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 animate-fade-in-up">
+              <div className="w-16 h-16 mb-6 border-4 border-white/20 border-t-white rounded-full animate-spin"></div>
+              <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">뉴스를 검색 중입니다</h2>
+              <p className="text-gray-200 text-lg font-light">
+                조금만 기다려주세요.
+              </p>
+            </div>
           </div>
         )}
 
